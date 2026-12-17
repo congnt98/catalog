@@ -3,160 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trợ Lý AI Cá Nhân (Bản Thuần Web)</title>
-    <!-- Nhúng thư viện Tailwind CSS để tạo giao diện giống Claude AI -->
+    <title>Văn Phòng Điều Hành AI - Phòng Chủ Tịch</title>
+    <!-- Nhúng thư viện Tailwind CSS để tạo giao diện hiện đại, tương thích mobile & laptop -->
     <script src="https://tailwindcss.com"></script>
+    <style>
+        /* Tùy chỉnh thanh cuộn cho mượt mà */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        /* Hiệu ứng nhịp thở cho đèn trạng thái phòng ban đang làm việc */
+        @keyframes nhipTho {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .dang-lam-viec { animation: nhipTho 1.2s infinite; }
+    </style>
 </head>
-<body class="bg-[#F9F8F6] text-gray-800 h-screen flex flex-col font-sans">
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col font-sans overflow-hidden">
 
-    <!-- THANH TIÊU ĐỀ & CÀI ĐẶT API KEY + QUY TẮC RIÊNG -->
-    <header class="bg-white border-b border-gray-200 px-4 py-3 flex flex-wrap justify-between items-center gap-2 shadow-sm">
-        <div class="flex items-center gap-2">
-            <span class="text-2xl">✨</span>
-            <h1 class="font-bold text-base sm:text-lg text-gray-800">Trợ Lý AI Của Tôi</h1>
+    <!-- =====================================================================
+         PHẦN 1: THANH ĐIỀU HÀNH TRÊN CÙNG (THÔNG TIN CHỦ TỊCH & KHÓA BẢO MẬT)
+         ===================================================================== -->
+    <header class="bg-slate-900 text-white px-4 py-3 flex flex-wrap justify-between items-center gap-2 shadow-md z-10">
+        <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🏢</span>
+            <div>
+                <h1 class="font-bold text-sm sm:text-base tracking-wide text-amber-400">VĂN PHÒNG AI TRUNG TÂM</h1>
+                <p class="text-[11px] text-slate-300 flex items-center gap-1.5">
+                    <span id="denKetNoi" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                    <span id="chuTrangThaiKetNoi">Chế độ Xem trước Giao diện (Sẵn sàng nối Laptop)</span>
+                </p>
+            </div>
         </div>
+
+        <!-- Khu vực nút chức năng nhanh và nhập Master Key -->
         <div class="flex items-center gap-1.5 sm:gap-2">
-            <!-- Nút mở bảng nhập Quy tắc riêng -->
-            <button onclick="batTatBangQuyTac()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-gray-300 transition">
-                ⚙️ Quy tắc riêng
+            <!-- Nút chụp màn hình laptop -->
+            <button onclick="yeuCauChupManHinh()" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg transition">
+                📸 Màn hình PC
             </button>
-            <!-- Ô nhập mã Gemini API Key -->
-            <input type="password" id="oApiKey" placeholder="Dán Gemini API Key..." 
-                   class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm w-32 sm:w-48 focus:outline-none focus:border-amber-600">
-            <button onclick="luuCaiDat()" class="bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm px-3 py-1.5 rounded-lg transition">
-                Lưu
+            <!-- Nút mở Hiến chương Kỷ luật & Quy tắc -->
+            <button onclick="batTatHopThoai('modalKyLuat')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg transition">
+                📜 Kỷ luật
+            </button>
+            <!-- Ô nhập Khóa Chủ Tịch (Master Key) -->
+            <input type="password" id="oMasterKey" placeholder="Master Key..." 
+                   class="bg-slate-800 border border-slate-600 text-white rounded-lg px-2.5 py-1.5 text-xs w-24 sm:w-32 focus:outline-none focus:border-amber-400">
+            <button onclick="luuCauHinh()" class="bg-amber-600 hover:bg-amber-500 text-white font-medium text-xs px-3 py-1.5 rounded-lg transition">
+                Khóa
             </button>
         </div>
     </header>
 
-    <!-- BẢNG THIẾT LẬP QUY TẮC RIÊNG CỦA BẠN -->
-    <section id="bangQuyTac" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-3">
-        <div class="max-w-3xl mx-auto">
-            <label class="block text-xs sm:text-sm font-bold text-amber-900 mb-1">
-                📜 Bộ quy tắc riêng dành cho Trợ lý AI của bạn:
-            </label>
-            <textarea id="oQuyTacRieng" rows="4" 
-                      class="w-full border border-amber-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none"
-                      placeholder="Nhập các quy tắc xưng hô, phong cách trả lời, kiến thức riêng của bạn..."></textarea>
-            <div class="flex justify-end mt-2">
-                <button onclick="luuCaiDat()" class="bg-amber-700 text-white text-xs px-4 py-1.5 rounded-lg">
-                    Lưu quy tắc này
-                </button>
+    <!-- =====================================================================
+         PHẦN 2: KHÔNG GIAN VĂN PHÒNG AI ẢO (SƠ ĐỒ CÁC PHÒNG BAN TRỰC QUAN)
+         ===================================================================== -->
+    <section class="bg-white border-b border-slate-200 px-4 py-3 shadow-sm shrink-0">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    🏛️ Sơ đồ nhân sự & Tiến độ các phòng ban (Trực tiếp)
+                </h2>
+                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium" id="tongSoPhong">
+                    4 Phòng ban đang trực
+                </span>
+            </div>
+
+            <!-- Lưới hiển thị các phòng ban (Tự động mở rộng thêm cột khi lập phòng mới) -->
+            <div id="luoiPhongBan" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                
+                <!-- 1. Phòng Quản Lý (Sếp Tổng) -->
+                <div id="card-quan-ly" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 transition-all">
+                    <div class="flex justify-between items-start">
+                        <span class="text-lg">👔</span>
+                        <span id="status-quan-ly" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Sẵn sàng</span>
+                    </div>
+                    <h3 class="font-bold text-xs sm:text-sm text-slate-800 mt-1">Phòng Quản Lý</h3>
+                    <p class="text-[11px] text-slate-500 truncate" id="desc-quan-ly">Sếp Tổng điều phối & báo cáo</p>
+                </div>
+
+                <!-- 2. Phòng Xây Dựng (Coder AI) -->
+                <div id="card-xay-dung" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 transition-all">
+                    <div class="flex justify-between items-start">
+                        <span class="text-lg">🏗️</span>
+                        <span id="status-xay-dung" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Sẵn sàng</span>
+                    </div>
+                    <h3 class="font-bold text-xs sm:text-sm text-slate-800 mt-1">Phòng Xây Dựng</h3>
+                    <p class="text-[11px] text-slate-500 truncate" id="desc-xay-dung">Viết code & mở rộng văn phòng</p>
+                </div>
+
+                <!-- 3. Phòng Kiểm Duyệt (3 Chuyên viên) -->
+                <div id="card-kiem-duyet" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 transition-all">
+                    <div class="flex justify-between items-start">
+                        <span class="text-lg">🛡️</span>
+                        <span id="status-kiem-duyet" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Chốt chặn</span>
+                    </div>
+                    <h3 class="font-bold text-xs sm:text-sm text-slate-800 mt-1">Phòng Kiểm Duyệt</h3>
+                    <p class="text-[11px] text-slate-500 truncate" id="desc-kiem-duyet">Kỹ thuật • Quy tắc • Bảo mật</p>
+                </div>
+
+                <!-- 4. Phòng An Ninh (Bảo vệ Laptop) -->
+                <div id="card-an-ninh" class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 transition-all">
+                    <div class="flex justify-between items-start">
+                        <span class="text-lg">🔒</span>
+                        <span id="status-an-ninh" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Đang bảo vệ</span>
+                    </div>
+                    <h3 class="font-bold text-xs sm:text-sm text-slate-800 mt-1">Phòng An Ninh</h3>
+                    <p class="text-[11px] text-slate-500 truncate" id="desc-an-ninh">Khóa PIN & Whitelist Windows</p>
+                </div>
+
             </div>
         </div>
     </section>
 
-    <!-- KHUNG HIỂN THỊ NỘI DUNG TRÒ CHUYỆN -->
-    <main id="khungChat" class="flex-1 overflow-y-auto p-4 sm:p-6 max-w-3xl w-full mx-auto space-y-4">
-        <div class="flex gap-3 items-start">
-            <div class="w-8 h-8 rounded-full bg-amber-700 text-white flex items-center justify-center font-bold shrink-0 text-xs">AI</div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 text-sm sm:text-base leading-relaxed">
-                Xin chào! Tôi là trợ lý AI phiên bản thuần web của bạn. Hãy dán <b>Gemini API Key</b> ở góc trên, tùy chỉnh <b>⚙️ Quy tắc riêng</b> nếu cần, và bắt đầu giao việc cho tôi ngay nhé!
+    <!-- =====================================================================
+         PHẦN 3: KHU VỰC LÀM VIỆC CHÍNH (BÁO CÁO TỪ SẾP TỔNG & KHO LƯU TRỮ)
+         ===================================================================== -->
+    <main class="flex-1 flex overflow-hidden max-w-5xl w-full mx-auto">
+        
+        <!-- CỘT TRÁI: KHUNG HỘI THOẠI & BÁO CÁO TỪ SẾP TỔNG -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden">
+            <div id="khungBaoCao" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- Tin nhắn chào mừng mặc định của Sếp Tổng -->
+                <div class="flex gap-3 items-start">
+                    <div class="w-8 h-8 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center font-bold shrink-0 text-xs shadow">ST</div>
+                    <div class="bg-white p-3.5 rounded-2xl rounded-tl-none shadow-sm border border-slate-200 text-xs sm:text-sm leading-relaxed max-w-[85%]">
+                        <p class="font-bold text-slate-900 mb-1">👔 Sếp Tổng (Phòng Quản Lý):</p>
+                        Kính chào <b>Chủ tịch</b>! Toàn bộ 4 phòng ban đã vào vị trí trực chiến.<br>
+                        • Nếu Chủ tịch đang xem trước giao diện: Hãy bấm thử các <b>Nút lệnh nhanh</b> bên dưới để xem mô phỏng cách các phòng ban phối hợp.<br>
+                        • Khi kết nối với Laptop vào Chủ Nhật: Nhập <b>Master Key</b> ở góc trên để tôi điều khiển máy tính và xuất file thực tế.
+                    </div>
+                </div>
             </div>
-        </div>
-    </main>
 
-    <!-- KHUNG NHẬP YÊU CẦU -->
-    <footer class="p-3 sm:p-4 bg-[#F9F8F6]">
-        <div class="max-w-3xl mx-auto bg-white border border-gray-300 rounded-2xl shadow-sm p-2 flex items-end gap-2 focus-within:border-amber-600">
-            <textarea id="oNhapLieu" rows="1" placeholder="Nhập yêu cầu cho trợ lý AI... (Enter để gửi)"
-                      class="w-full resize-none border-0 bg-transparent p-2 text-sm sm:text-base focus:outline-none max-h-36"></textarea>
-            <button onclick="guiTinNhan()" class="bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 rounded-xl text-sm font-medium transition shrink-0">
-                Gửi
-            </button>
-        </div>
-    </footer>
-
-    <!-- LOGIC XỬ LÝ TRỰC TIẾP TRÊN TRÌNH DUYỆT (100% CHÚ THÍCH TIẾNG VIỆT) -->
-    <script>
-        // Lưu trữ toàn bộ mạch hội thoại để AI ghi nhớ nội dung trước đó
-        let lichSuHoiThoai = [];
-
-        // Bộ quy tắc mặc định tuân thủ 100% tiếng Việt
-        const quyTacMacDinh = "- Luôn giao tiếp bằng tiếng Việt tự nhiên, ngắn gọn, đi thẳng vào vấn đề.\n- Toàn bộ chú thích (comment/note) trong code bắt buộc viết bằng tiếng Việt.";
-
-        // Tự động nạp API Key và Quy tắc đã lưu mỗi khi mở trang
-        window.onload = () => {
-            document.getElementById("oApiKey").value = localStorage.getItem("WEB_AI_KEY") || "";
-            document.getElementById("oQuyTacRieng").value = localStorage.getItem("WEB_AI_QUY_TAC") || quyTacMacDinh;
-        };
-
-        // Ẩn/hiện bảng nhập quy tắc riêng
-        function batTatBangQuyTac() {
-            document.getElementById("bangQuyTac").classList.toggle("hidden");
-        }
-
-        // Lưu cài đặt vào bộ nhớ trình duyệt
-        function luuCaiDat() {
-            const key = document.getElementById("oApiKey").value.trim();
-            const quyTac = document.getElementById("oQuyTacRieng").value.trim();
-            localStorage.setItem("WEB_AI_KEY", key);
-            localStorage.setItem("WEB_AI_QUY_TAC", quyTac);
-            alert("✅ Đã lưu API Key và Bộ quy tắc riêng của bạn!");
-            document.getElementById("bangQuyTac").classList.add("hidden");
-        }
-
-        // Bắt sự kiện phím Enter để gửi tin nhắn nhanh
-        document.getElementById("oNhapLieu").addEventListener("keydown", function(e) {
-            if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                guiTinNhan();
-            }
-        });
-
-        // Vẽ bong bóng tin nhắn lên giao diện
-        function themTinNhan(vaiTro, noiDung) {
-            const khungChat = document.getElementById("khungChat");
-            const div = document.createElement("div");
-            div.className = "flex gap-3 items-start";
-            div.innerHTML = vaiTro === "user"
-                ? `<div class="w-8 h-8 rounded-full bg-gray-700 text-white flex items-center justify-center font-bold shrink-0 text-xs">Tôi</div>
-                   <div class="bg-gray-200/70 p-3.5 rounded-2xl text-gray-800 text-sm sm:text-base whitespace-pre-wrap leading-relaxed">${noiDung}</div>`
-                : `<div class="w-8 h-8 rounded-full bg-amber-700 text-white flex items-center justify-center font-bold shrink-0 text-xs">AI</div>
-                   <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-gray-100 text-gray-800 text-sm sm:text-base whitespace-pre-wrap leading-relaxed">${noiDung}</div>`;
-            khungChat.appendChild(div);
-            khungChat.scrollTop = khungChat.scrollHeight;
-            return div;
-        }
-
-        // Gửi câu hỏi kèm Quy tắc riêng lên Gemini API
-        async function guiTinNhan() {
-            const oNhap = document.getElementById("oNhapLieu");
-            const cauHoi = oNhap.value.trim();
-            const apiKey = document.getElementById("oApiKey").value.trim();
-            const quyTacRieng = document.getElementById("oQuyTacRieng").value.trim();
-
-            if (!cauHoi) return;
-            if (!apiKey) return alert("⚠️ Vui lòng dán Gemini API Key ở góc trên bên phải trước!");
-
-            themTinNhan("user", cauHoi);
-            oNhap.value = "";
-            lichSuHoiThoai.push({ role: "user", parts: [{ text: cauHoi }] });
-
-            const tinNhanCho = themTinNhan("ai", "Đang suy nghĩ theo quy tắc của bạn...");
-
-            try {
-                // Gọi trực tiếp API của Google Gemini
-                const response = await fetch(`https://googleapis.com{apiKey}`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        systemInstruction: { parts: [{ text: quyTacRieng }] },
-                        contents: lichSuHoiThoai
-                    })
-                });
-
-                const data = await response.json();
-                if (data.error) throw new Error(data.error.message);
-
-                const cauTraLoi = data.candidates[0].content.parts[0].text;
-                tinNhanCho.querySelector("div:last-child").textContent = cauTraLoi;
-                lichSuHoiThoai.push({ role: "model", parts: [{ text: cauTraLoi }] });
-
-            } catch (loi) {
-                tinNhanCho.querySelector("div:last-child").textContent = "❌ Lỗi: " + loi.message;
-            }
-        }
-    </script>
-</body>
-</html>
+            <!-- THANH LỆNH NHANH CỦA CHỦ TỊCH (BẤM 1 CHẠM ĐỂ GIAO VIỆC) -->
+            <div class="px-4 py-2 bg-slate-100 border-t border-slate-200 flex gap-2 overflow-x-auto shrink-0">
+                <button onclick="dienLenhNhanh('Hãy chỉ đạo Phòng Xây Dựng viết trang web tính giá khuyến mãi và lưu vào kho.')" 
+                        class="bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 rounded-full px-3 py-1 text-xs whitespace-nowrap transition shadow-sm">
+                    🏗️ Tạo web tính giá
+                </button>
+                <button onclick="dienLenhNhanh('Lập thêm Phòng Kinh Doanh chuyên soạn tin nhắn chốt đơn và tính doanh số.')" 
+                        class="bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 rounded-full px-3 py-1 text-xs whitespace-nowrap transition shadow-sm">
+                    ➕ Mở thêm Phòng Kinh Doanh
+                </button>
+                <button onclick="dienLenhNhanh('Mở ứng dụng Notepad trên laptop và ghi chú lịch họp sáng mai.')" 
+                        class="bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 rounded-full px-3 py-1 text-xs whitespace-nowrap transition shadow-sm">
+                    💻 Mở Notepad Laptop
+                </button>
+            </div>
